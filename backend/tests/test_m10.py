@@ -3,6 +3,8 @@ from pathlib import Path
 from gateway.modules.m10_train.distill import distill, load_mapping
 from gateway.modules.m10_train.reward import reward
 
+BENCHMARK_SAMPLE = Path(__file__).resolve().parents[1] / "data" / "benchmark.sample.jsonl"
+
 
 def test_reward_is_bounded_and_prefers_correct():
     r_ok = reward("hello world", "hello world", "hello world", "hello world")
@@ -11,23 +13,9 @@ def test_reward_is_bounded_and_prefers_correct():
     assert r_ok > r_bad
 
 
-def _bench_path() -> Path:
-    # robust to pytest cwd being repo root or backend/
-    candidates = [
-        Path("data/benchmark.jsonl"),
-        Path("backend/data/benchmark.jsonl"),
-        Path(__file__).parent.parent / "data/benchmark.jsonl",
-    ]
-    for p in candidates:
-        if p.exists():
-            return p
-    return Path("data/benchmark.jsonl")
-
-
 def test_distill_produces_checkpoint(tmp_path: Path):
-    bench = _bench_path()
     out = tmp_path / "distilled.json"
-    payload = distill(bench, out, seed=7)
+    payload = distill(BENCHMARK_SAMPLE, out, seed=7)
     assert payload["n"] >= 3
     assert 0.0 <= payload["mean_reward"] <= 1.0
     assert out.exists()
@@ -39,9 +27,8 @@ def test_compressor_prefers_distilled_when_available(tmp_path: Path):
     from gateway.modules.m2_compressor.compressor import Compressor
     from gateway.tokenizer import TokenCounter
 
-    bench = _bench_path()
     out = tmp_path / "distilled.json"
-    payload = distill(bench, out, seed=7)
+    payload = distill(BENCHMARK_SAMPLE, out, seed=7)
     mapping = payload["mapping"]
     comp = Compressor(TokenCounter(), distilled_map=mapping)
     for orig, _distilled in mapping.items():

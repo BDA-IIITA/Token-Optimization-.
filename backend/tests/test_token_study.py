@@ -1,24 +1,25 @@
 import json
 
 import pytest
+from pydantic import ValidationError
 
 from experiments.token_study import protected_spans as ps
 from experiments.token_study.analyze import choose_safe_rate, paired_bootstrap
 from experiments.token_study.build_prompts import render_prompt, script_mix_of
 from experiments.token_study.download_and_validate import assert_official_url, build_splits, validate_examples
 from experiments.token_study.schemas import CompressionAttempt, SourceExample, Turn
-from experiments.token_study.score_structured import canonical, flatten_slots, parse_state, score_pair
+from experiments.token_study.score_structured import canonical, score_pair
 from experiments.token_study.study_common import pair_id
 
 
 def test_schemas_forbid_extra_and_bad_arm():
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         SourceExample(
             source_dialogue_id="d1", turn_index=0, domain="x", history=[], final_user_turn="hi",
             gold_state=None, gold_response="yo", script_mix="romanized", source_revision="r",
             injected="nope",
         )
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         CompressionAttempt(
             pair_id="p", arm="gpt4", requested_kept_rate=0.5, original_prompt="a",
             compressible_context="a", compressed_context="a", final_prompt="a",
@@ -156,8 +157,9 @@ def test_splits_are_dialogue_level():
 
 
 def test_run_all_refuses_test_with_mocks_and_unlocked(tmp_path):
-    from experiments.token_study.run_all import main as run_main
     import sys
+
+    from experiments.token_study.run_all import main as run_main
 
     cfg = {"study": {"locked_test": True}, "data": {}, "compression": {}, "answering": {}}
     cfg_path = tmp_path / "config.yaml"

@@ -208,7 +208,7 @@ def _real_llmlingua2_batch(originals: list[str], rate: float) -> list[str] | Non
     from gateway.modules.m2_compressor.compressor import _heuristic_compress
 
     out: list[str] = []
-    for orig, m, spans, c in zip(originals, masked_list, spans_list, got):
+    for m, spans, c in zip(masked_list, spans_list, got, strict=False):
         if c is None:
             out.append(_heuristic_compress(m))
             continue

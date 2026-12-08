@@ -58,7 +58,9 @@ def test_calibration_rolling_window():
 
 def test_difficulty_features():
     with TestClient(app) as client:
-        r = client.get("/v1/difficulty/features", params={"text": "yaar mera phone charge nahi ho raha hai, solve this 15*8+22"})
+        r = client.get(
+            "/v1/difficulty/features", params={"text": "yaar mera phone charge nahi ho raha hai, solve this 15*8+22"}
+        )
     assert r.status_code == 200
     body = r.json()
     assert "difficulty_score" in body

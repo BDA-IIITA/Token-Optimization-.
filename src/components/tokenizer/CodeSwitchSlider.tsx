@@ -195,12 +195,7 @@ export function CodeSwitchSlider({
                     itemStyle={{ color: "hsl(var(--foreground))" }}
                     labelStyle={{ color: "hsl(var(--foreground))", fontWeight: 600 }}
                   />
-                  <Bar
-                    dataKey="tokens"
-                    name="Tokens"
-                    fill="#0d9488"
-                    radius={[8, 8, 0, 0]}
-                  />
+                  <Bar dataKey="tokens" name="Tokens" fill="#0d9488" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

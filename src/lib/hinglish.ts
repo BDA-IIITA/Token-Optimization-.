@@ -484,7 +484,7 @@ const PHONETIC_VOWELS_MATRA: [string, string][] = [
 ];
 
 export function phoneticWordToDevanagari(word: string): string {
-  let s = word.toLowerCase();
+  const s = word.toLowerCase();
   let result = "";
   let i = 0;
   let lastWasConsonant = false;
@@ -566,6 +566,8 @@ export function toEnglishGloss(text: string): string {
   return j || text;
 }
 
+const DEVANAGARI_OVERRIDES: Partial<Record<string, string>> = { mera: "मेरा" };
+
 export function toDevanagariApprox(text: string): string {
   const tokens = text.split(/(\s+)/);
   return tokens
@@ -575,7 +577,9 @@ export function toDevanagariApprox(text: string): string {
       if (!m) return tok;
       const core = m[1]!;
       const punct = m[2] ?? "";
-      const dev = phoneticWordToDevanagari(core);
+      const word = core.toLowerCase();
+      if (!Object.hasOwn(HINGLISH_TO_EN, word) || HINGLISH_TO_EN[word] === word) return tok;
+      const dev = DEVANAGARI_OVERRIDES[word] ?? phoneticWordToDevanagari(word);
       return dev + punct;
     })
     .join("");
@@ -596,4 +600,3 @@ export function codeMixRatio(text: string): number {
   }).length;
   return Math.min(1, (dev + roman) / n);
 }
-

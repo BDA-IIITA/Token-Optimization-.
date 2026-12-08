@@ -98,7 +98,9 @@ class SemanticEmbedder:
         m = self.embed([a, b])
         return round(float(np.clip(float(m[0] @ m[1]), 0.0, 1.0)), 6)
 
-    def meaning_preserved(self, original: str, compressed: str, threshold: float = HASH_THRESHOLD) -> tuple[float, bool]:
+    def meaning_preserved(
+        self, original: str, compressed: str, threshold: float = HASH_THRESHOLD
+    ) -> tuple[float, bool]:
         sim = self.similarity(original, compressed)
         return sim, sim >= threshold
 
@@ -109,7 +111,7 @@ class SemanticEmbedder:
         m = self.embed([query, *candidates])
         q = m[0]
         best, best_s = None, 0.0
-        for cand, v in zip(candidates, m[1:]):
+        for cand, v in zip(candidates, m[1:], strict=False):
             s = float(np.clip(float(q @ v), 0.0, 1.0))
             if s > best_s:
                 best, best_s = cand, s

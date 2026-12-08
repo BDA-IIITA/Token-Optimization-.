@@ -212,8 +212,8 @@ function BenchmarkPage() {
         {summary?.provenance ? (
           <p className="mt-1 text-xs text-muted-foreground">
             Dataset: {summary.provenance.dataset ?? "none"} ·{" "}
-            {summary.provenance.is_real ? "real rows" : "synthetic rows"} · P0 study results
-            live under results/&lt;run_id&gt;/, never in this endpoint.
+            {summary.provenance.is_real ? "real rows" : "synthetic rows"} · P0 study results live
+            under results/&lt;run_id&gt;/, never in this endpoint.
           </p>
         ) : null}
         {summary?.metric_note ? (
